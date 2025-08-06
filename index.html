@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Health - Projekt i Avancuar</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to bottom right, #e6f0ff, #f9fcff);
+      color: #1e2a38;
+      padding: 40px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1000px;
+      background: white;
+      padding: 40px;
+      border-radius: 24px;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.07);
+      display: flex;
+      flex-direction: column;
+      gap: 40px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    header h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #003366;
+      margin-bottom: 10px;
+    }
+
+    header p {
+      font-size: 1.1rem;
+      color: #4a6073;
+    }
+
+    section {
+      background: #f2f7ff;
+      padding: 25px 30px;
+      border-radius: 20px;
+      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.03);
+    }
+
+    section h2 {
+      font-size: 1.5rem;
+      color: #003366;
+      margin-bottom: 16px;
+      border-left: 5px solid #3366cc;
+      padding-left: 12px;
+    }
+
+    form label {
+      font-weight: 600;
+      margin-top: 20px;
+      display: block;
+      color: #003366;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 12px 15px;
+      border: 1.5px solid #b3c6e0;
+      border-radius: 10px;
+      font-size: 1rem;
+      margin-top: 8px;
+      margin-bottom: 15px;
+      background: #f9fcff;
+      transition: 0.3s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: #3366cc;
+      outline: none;
+      background: #ffffff;
+    }
+
+    button {
+      background: #3366cc;
+      color: white;
+      border: none;
+      padding: 12px 30px;
+      font-size: 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s ease-in-out;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background: #254b9e;
+    }
+
+    #symptom-list ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    #symptom-list li {
+      background: #e0ebff;
+      margin-bottom: 12px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    #symptom-list li button {
+      background: #ff4d4d;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 26px;
+      height: 26px;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .tip {
+      background: #d6ecff;
+      padding: 18px 20px;
+      border-radius: 12px;
+      border-left: 6px solid #3399ff;
+      color: #003366;
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+
+    canvas {
+      margin-top: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      background: white;
+      padding: 15px;
+    }
+
+    #finger-area {
+      background: #ffffff;
+      border: 3px dashed #0097a7;
+      border-radius: 50%;
+      width: 150px;
+      height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      color: #00796b;
+      text-align: center;
+      cursor: pointer;
+      animation: pulse 2s infinite;
+      margin: 40px auto 10px;
+    }
+
+    @keyframes pulse {
+      0% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(0, 150, 136, 0.4);
+      }
+      70% {
+        transform: scale(1.05);
+        box-shadow: 0 0 0 20px rgba(0, 150, 136, 0);
+      }
+      100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(0, 150, 136, 0);
+      }
+    }
+
+    #results {
+      display: none;
+      margin-top: 20px;
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+      width: 280px;
+      text-align: left;
+    }
+
+    #results p {
+      margin: 10px 0;
+      color: #004d40;
+    }
+
+    #health-results {
+      background: #e0f7fa;
+      padding: 20px;
+      margin-top: 20px;
+      border-radius: 12px;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.1);
+      font-size: 1rem;
+    }
+
+    #health-results p {
+      margin-bottom: 10px;
+      font-weight: 500;
+      color: #004d40;
+    }
+
+    @media (max-width: 600px) {
+      .app {
+        padding: 25px 20px;
+      }
+
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+    <header>
+<h1>Smart Health</h1>
+<p>Menaxhoni simptomat dhe kujdesuni per shendetin tuaj</p>
+</header>
+
+  <div class="app">
+   <form id="symptom-form">
+<label for="name">Emri</label>
+<input type="text" id="name" reuired placeholder="Emri Juaj">
+<label for="age">Mosha</label>
+<input type="number" id="age" required min="1" max="120" placeholder="Mosha">
+
+<label for="gender">Gjinia</label>
+<select id="gender" required>
+<option value="">Zgjidhja</option>
+<option value="mashkull">Mashkull</option>
+<option value="femer">Femer</option>
+<option value="tjeter">Tjeter</option>
+</select>
+
+<label for="symptom">Simptoma Kryesore</label>
+<select id="symptom" required>
+<option value="">Zgjidh simptomën</option>
+          <option value="Temperaturë">Temperaturë</option>
+          <option value="Kollë">Kollë</option>
+          <option value="Dhimbje koke">Dhimbje koke</option>
+          <option value="Lodhje">Lodhje</option>
+          <option value="Gjakderdhje">Gjakderdhje</option>
+          <option value="Të përzier">Të përzier</option>
+          <option value="Vështirësi në frymëmarrje">Vështirësi në frymëmarrje</option>
+        </select>
+
+        <label for="details">Detaje të simptomës</label>
+        <textarea id="details" rows="3" placeholder="Përshkruani më shumë..." required></textarea>
+
+        <button type="submit">Shto simptomën</button>
+      </form>
+
+      <div id="symptom-list">
+        <h3>Simptomat e regjistruara:</h3>
+        <ul id="list"></ul>
+      </div>
+    </section>
+
+    <section id="health-tips">
+        <section class="card-section"></section>
+      <h2>Këshilla Shëndetësore</h2>
+      <div id="tips-container">
+        <div class="tip">Pini ujë të mjaftueshëm për të qëndruar të hidratuar.</div>
+        <div class="tip">Pushoni dhe flini mirë për të ndihmuar trupin të rikuperohet.</div>
+        <div class="tip">Konsultohuni me mjekun për simptoma serioze.</div>
+        <div class="tip">Hani ushqime të shëndetshme dhe të pasura me vitamina.</div>
+      </div>
+    </section>
+
+    <section id="stats">
+        <section class="card-section"></section>
+      <h2>Statistikat e simptomave</h2>
+      <canvas id="symptomChart"></canvas>
+    </section>
+
+    <section id="contact">
+        <section class="card-section"></section>
+      <h2>Kontakto mjekun</h2>
+      <form id="contact-form">
+        <label for="contact-name">Emri</label>
+        <input type="text" id="contact-name" required placeholder="Emri juaj" />
+
+        <label for="contact-email">Email</label>
+        <input type="email" id="contact-email" required placeholder="Emaili juaj" />
+
+        <label for="contact-message">Mesazhi</label>
+        <textarea id="contact-message" rows="4" required placeholder="Shkruani mesazhin tuaj..."></textarea>
+
+        <button type="submit">Dërgo mesazhin</button>
+      </form>
+    </section>
+  </main>
+
+  <div id="finger-area" onclick="showResults()">
+    Prek Këtu
+  </div>
+
+  <form>
+  <label for="age">Mosha:</label>
+  <input type="number" id="age" oninput="calculateHealth()" placeholder="p.sh. 25">
+
+  <label for="height">Gjatësia (cm):</label>
+  <input type="number" id="height" oninput="calculateHealth()" placeholder="p.sh. 170">
+</form>
+
+<div id="health-results" style="margin-top: 20px; background: #e0f7fa; padding: 15px; border-radius: 10px;">
+  <p><strong>Rrahjet e Zemrës:</strong> <span id="bpm">–</span> bpm</p>
+  <p><strong>Tensioni i Gjakut:</strong> <span id="bp">–</span> mmHg</p>
+  <p><strong>Rreziku për Diabet:</strong> <span id="diabetes">–</span>%</p>
+</div>
+
+ 
+  <!-- Chart.js Library -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- EmailJS SDK -->
+  <script src="https://cdn.emailjs.com/dist/email.min.js"></script>
+
+  <script>
+    function showResults() {
+  document.getElementById('bpm').innerText = 84;
+  document.getElementById('bp').innerText = "120/78";
+  document.getElementById('diabetes').innerText = 12;
+
+  document.getElementById('health-results').style.display = 'block';
+}
+
+function calculateHealth() {
+  const age = parseInt(document.getElementById('age').value) || 0;
+  const height = parseInt(document.getElementById('height').value) || 0;
+
+  const bpm = Math.max(60, 100 - Math.floor(age / 2));
+  const bp = `120/${80 + Math.floor(age / 10)}`;
+  const diabetes = Math.min(99, Math.floor((age + (180 - height)) / 2));
+
+  document.getElementById('bpm').innerText = bpm;
+  document.getElementById('bp').innerText = bp;
+  document.getElementById('diabetes').innerText = diabetes;
+}
+
+    // Inicializo EmailJS (vendos tëndin user ID këtu)
+    emailjs.init("FHnkNPErmD_ei_dNF"); // <-- Ndrysho me public key tënd
+
+    // Funksioni për të marrë simptomat nga localStorage
+    function getSymptoms() {
+      const symptoms = localStorage.getItem('smartHealthSymptoms');
+      return symptoms ? JSON.parse(symptoms) : [];
+    }
+
+    // Funksioni për të ruajtur simptomat në localStorage
+    function saveSymptoms(symptoms) {
+      localStorage.setItem('smartHealthSymptoms', JSON.stringify(symptoms));
+    }
+
+    // Funksioni për të shfaqur simptomat në listë
+    function displaySymptoms() {
+      const listEl = document.getElementById('list');
+      const symptoms = getSymptoms();
+      listEl.innerHTML = '';
+
+      symptoms.forEach((symptom, index) => {
+        const li = document.createElement('li');
+        li.textContent = `${symptom.name} (${symptom.age} vjeç) - ${symptom.symptom}: ${symptom.details}`;
+        const btn = document.createElement('button');
+        btn.textContent = '×';
+        btn.title = 'Fshi simptomën';
+        btn.addEventListener('click', () => {
+          removeSymptom(index);
+        });
+        li.appendChild(btn);
+        listEl.appendChild(li);
+      });
+
+      updateChart();
+      updateTips();
+    }
+
+    // Fshij simptomën nga localStorage
+    function removeSymptom(index) {
+      const symptoms = getSymptoms();
+      symptoms.splice(index, 1);
+      saveSymptoms(symptoms);
+      displaySymptoms();
+    }
+
+    // Kur dërgohet forma e simptomave
+    document.getElementById('symptom-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const name = document.getElementById('name').value.trim();
+      const age = parseInt(document.getElementById('age').value);
+      const gender = document.getElementById('gender').value;
+      const symptom = document.getElementById('symptom').value;
+      const details = document.getElementById('details').value.trim();
+
+      if(!name || !age || !gender || !symptom || !details){
+        alert('Ju lutem plotësoni të gjitha fushat!');
+        return;
+      }
+
+      const symptoms = getSymptoms();
+      symptoms.push({ name, age, gender, symptom, details });
+      saveSymptoms(symptoms);
+      displaySymptoms();
+
+      this.reset();
+    });
+
+    // Këshilla që ndryshojnë bazuar në simptomat e regjistruara
+    function updateTips() {
+      const tipsContainer = document.getElementById('tips-container');
+      const symptoms = getSymptoms();
+      const tipsMap = {
+        'Temperaturë': 'Mbani veten të hidratuar dhe përdorni termometër rregullisht.',
+        'Kollë': 'Merrni ajër të pastër dhe shmangni duhanin.',
+        'Dhimbje koke': 'Pushoni në një ambient të qetë dhe shmangni ekranet e ndriçuara.',
+        'Lodhje': 'Kujdes me aktivitetet fizike, ushqehuni mirë dhe flini mjaftueshëm.',
+        'Gjakderdhje': 'Kërkoni menjëherë ndihmë mjekësore.',
+        'Të përzier': 'Konsumoni ushqime të lehta dhe shmangni ushqimet e rënda.',
+        'Vështirësi në frymëmarrje': 'Në rast emergjence, kontaktoni shërbimet urgjente!'
+      };
+
+      // Hiqmë të gjitha tipat e mëparshëm
+      tipsContainer.innerHTML = '';
+
+      // Nëse nuk ka simptoma, tregojmë këshilla bazë
+      if(symptoms.length === 0){
+        tipsContainer.innerHTML = `
+          <div class="tip">Pini ujë të mjaftueshëm për të qëndruar të hidratuar.</div>
+          <div class="tip">Pushoni dhe flini mirë për të ndihmuar trupin të rikuperohet.</div>
+          <div class="tip">Konsultohuni me mjekun për simptoma serioze.</div>
+          <div class="tip">Hani ushqime të shëndetshme dhe të pasura me vitamina.</div>
+        `;
+        return;
+      }
+
+      // Gjenerojmë këshilla për simptomat e regjistruara
+      const addedTips = new Set();
+      symptoms.forEach(s => {
+        if(tipsMap[s.symptom] && !addedTips.has(tipsMap[s.symptom])){
+          const div = document.createElement('div');
+          div.classList.add('tip');
+          div.textContent = tipsMap[s.symptom];
+          tipsContainer.appendChild(div);
+          addedTips.add(tipsMap[s.symptom]);
+        }
+      });
+    }
+
+    // Funksioni për grafik me Chart.js
+    let chart;
+    function updateChart() {
+      const ctx = document.getElementById('symptomChart').getContext('2d');
+      const symptoms = getSymptoms();
+
+      // Llogarisim frekuencën e simptomave
+      const freq = {};
+      symptoms.forEach(s => {
+        freq[s.symptom] = (freq[s.symptom] || 0) + 1;
+      });
+
+      const labels = Object.keys(freq);
+      const data = Object.values(freq);
+
+      // Nëse grafiku ekziston e shkatërrojmë për ta ridraw
+      if(chart){
+        chart.destroy();
+      }
+
+      chart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Numri i rasteve',
+            data: data,
+            backgroundColor: '#00796b',
+          }]
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                stepSize: 1
+              }
+            }
+          },
+          plugins: {
+            legend: {
+              display: false
+            }
+          }
+        }
+      });
+    }
+
+    // Formë kontakti - dërgim me EmailJS
+    document.getElementById('contact-form').addEventListener('submit', function(e){
+      e.preventDefault();
+
+      const name = document.getElementById('contact-name').value.trim();
+      const email = document.getElementById('contact-email').value.trim();
+      const message = document.getElementById('contact-message').value.trim();
+
+      if(!name || !email || !message){
+        alert('Ju lutem plotësoni të gjitha fushat në formën e kontaktit!');
+        return;
+      }
+
+      // Parametrat që do të dërgohen tek EmailJS (krijo template në EmailJS me këto emra fushash)
+      const templateParams = {
+        from_name: name,
+        from_email: email,
+        message: message
+      };
+
+      emailjs.send('service_u7blkbj', 'template_okkjwrb', templateParams)
+        .then(() => {
+          alert('Mesazhi u dërgua me sukses! Do t\'ju përgjigjemi sa më shpejt.');
+          this.reset();
+        }, (error) => {
+          alert('Ndodhi një gabim gjatë dërgimit të mesazhit. Ju lutem provoni përsëri.');
+          console.error(error);
+        });
+    });
+
+    // Inicializojmë faqen me të dhëna nga localStorage
+    window.addEventListener('DOMContentLoaded', () => {
+      displaySymptoms();
+      updateTips();
+    });
+  </script>
+</body>
+</html>
+  
